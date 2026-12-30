@@ -1,5 +1,7 @@
 # Interest Calculator
 
+[![Interest Calculator CI](https://github.com/cigdemsehitoglu/github-final-project/actions/workflows/ci.yml/badge.svg)](https://github.com/cigdemsehitoglu/github-final-project/actions/workflows/ci.yml)
+
 A small Python and Bash command-line application for calculating simple and compound interest. The project extends the IBM Skills Network Git and GitHub learning exercise with explicit input validation, decimal arithmetic, automated tests, and continuous integration.
 
 > **Project status:** Early-stage educational software project. It is not a banking, accounting, investment, or production financial system. Results exclude taxes, fees, inflation, payment timing conventions, and jurisdiction-specific financial rules.
