@@ -1,26 +1,19 @@
-#!/bin/bash
-# This script calculates simple interest given principal, annual rate of interest and time period in years.
-# Do not use this in production. Sample purpose only.
+#!/usr/bin/env bash
+# Compatibility entry point adapted from the IBM Skills Network starter example.
+# Original example author: Upkar Lidder (IBM). See ATTRIBUTION.md and LICENSE.
 
-# Author: Upkar Lidder (IBM)
-# Addtional Authors:
-# <your Github username>
+set -euo pipefail
 
-# Input:
-# p, principal amount
-# t, time period in years
-# r, annual rate of interest
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-# Output:
-# simple interest = p*t*r
+if (($# == 0)); then
+    read -r -p "Enter the principal amount: " principal
+    read -r -p "Enter the annual rate of interest (%): " rate
+    read -r -p "Enter the time period in years: " years
+    set -- "$principal" "$rate" "$years"
+elif (($# != 3)); then
+    printf 'Usage: bash simple-interest.sh PRINCIPAL RATE YEARS\n' >&2
+    exit 2
+fi
 
-echo "Enter the principal:"
-read p
-echo "Enter rate of interest per year:"
-read r
-echo "Enter time period in years:"
-read t
-
-s=$(expr $p \* $t \* $r / 100)
-echo "The simple interest is: "
-echo $s
+exec bash "$script_dir/scripts/simple-interest.sh" "$@"
