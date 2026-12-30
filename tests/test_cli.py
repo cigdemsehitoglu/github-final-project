@@ -9,19 +9,22 @@ def test_simple_cli_displays_interest_and_final_amount(capsys) -> None:
 
 
 def test_compound_cli_supports_monthly_compounding(capsys) -> None:
-    assert main(
-        [
-            "compound",
-            "--principal",
-            "1000",
-            "--rate",
-            "5",
-            "--years",
-            "2",
-            "--frequency",
-            "12",
-        ]
-    ) == 0
+    assert (
+        main(
+            [
+                "compound",
+                "--principal",
+                "1000",
+                "--rate",
+                "5",
+                "--years",
+                "2",
+                "--frequency",
+                "12",
+            ]
+        )
+        == 0
+    )
     output = capsys.readouterr().out
     assert "Interest earned: 104.94" in output
     assert "Final amount: 1104.94" in output
