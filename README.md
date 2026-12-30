@@ -54,7 +54,7 @@ Activate the virtual environment, then install the package and development tools
 source .venv/bin/activate
 
 # Windows PowerShell
-# .\.venv\Scripts\Activate.ps1
+# .\\.venv\\Scripts\\Activate.ps1
 
 python -m pip install -e ".[dev]"
 ```
@@ -119,6 +119,10 @@ shellcheck scripts/simple-interest.sh tests/test_shell_calculator.sh
 
 GitHub Actions runs Python checks on Python 3.11, 3.12, and 3.13, and runs Bash syntax, ShellCheck, and calculation tests on Ubuntu.
 
+## Contributing
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It explains the project's branch conventions, testing expectations, upstream attribution requirements, and the evidence to include with a change.
+
 ## Project layout
 
 ```text
@@ -132,7 +136,7 @@ LICENSE                    Apache License 2.0
 
 ## Attribution and license
 
-This repository is a fork of the IBM Developer Skills Network project linked in [NOTICE.md](NOTICE.md). The original IBM and author attribution is retained. The existing Apache License 2.0 is preserved in [LICENSE](LICENSE). The package structure, decimal-based calculation and validation logic, CLI, tests, shell improvements, and CI workflow are additions in this repository; see the Git history for the specific changes.
+This repository is a fork of the IBM Developer Skills Network project linked in [NOTICE.md](NOTICE.md). The original IBM license and attribution remain in place. The existing Apache License 2.0 is preserved in [LICENSE](LICENSE). The package structure, decimal-based calculation and validation logic, CLI, tests, shell improvements, and CI workflow are additions in this repository; see the Git history for the specific changes.
 
 ## Scope
 
