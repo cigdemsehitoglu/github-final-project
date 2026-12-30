@@ -1,0 +1,58 @@
+name: Interest Calculator CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: interest-calculator-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-quality:
+    name: Python quality (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package and development tools
+        run: python -m pip install -e ".[dev]"
+      - name: Check lint
+        run: ruff check .
+      - name: Check formatting
+        run: ruff format --check .
+      - name: Run tests with coverage
+        run: >-
+          pytest --cov=interest_calculator --cov-report=term-missing
+          --cov-fail-under=85
+
+  bash-quality:
+    name: Bash quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Install Bash dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bc shellcheck
+      - name: Check Bash syntax
+        run: bash -n scripts/simple-interest.sh tests/test_shell_calculator.sh
+      - name: Run ShellCheck
+        run: shellcheck scripts/simple-interest.sh tests/test_shell_calculator.sh
+      - name: Run Bash calculator tests
+        run: bash tests/test_shell_calculator.sh

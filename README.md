@@ -1,16 +1,139 @@
-# Introduction to Git and GitHub
+# Interest Calculator
 
-## Simple Interest Calculator
+A small Python and Bash command-line application for calculating simple and compound interest. The project extends the IBM Skills Network Git and GitHub learning exercise with explicit input validation, decimal arithmetic, automated tests, and continuous integration.
 
-A calculator that calculates simple interest given principal, annual rate of interest and time period in years.
+> **Project status:** Early-stage educational software project. It is not a banking, accounting, investment, or production financial system. Results exclude taxes, fees, inflation, payment timing conventions, and jurisdiction-specific financial rules.
 
+## Features
+
+- Simple interest and final amount calculation.
+- Compound interest with configurable compounding frequency (annual, monthly, and other positive integer periods per year).
+- `Decimal` arithmetic in Python; results are rounded to two decimal places only for display, using `ROUND_HALF_UP`.
+- Validation for negative, malformed, and non-finite numeric inputs.
+- A Bash simple-interest implementation using `bc` for decimal calculations.
+- Automated Python tests, Bash checks, Ruff, ShellCheck, and GitHub Actions CI.
+
+## Mathematical models
+
+Simple interest:
+
+\[
+I = \frac{P \times r \times t}{100}, \qquad A = P + I
+\]
+
+Compound interest:
+
+\[
+A = P\left(1 + \frac{r}{100n}\right)^{nt}, \qquad I = A - P
+\]
+
+Where `P` is the principal, `r` is the annual rate in percent, `t` is the duration in years, `n` is the number of compounding periods per year, `I` is interest earned, and `A` is the final amount.
+
+Inputs must be finite and non-negative. Compounding frequency must be a positive integer. Fractional durations are supported. A zero principal, rate, or duration produces zero interest.
+
+## Requirements
+
+- Python 3.11 or later.
+- Bash for the shell implementation.
+- `bc` to run the Bash calculator and its tests.
+- `pytest`, `pytest-cov`, and `ruff` for development checks (installed by the optional `dev` dependency group).
+- `shellcheck` for the shell lint check.
+
+## Installation
+
+```bash
+git clone https://github.com/cigdemsehitoglu/github-final-project.git
+cd github-final-project
+python -m venv .venv
 ```
-Input:
-   p, principal amount
-   t, time period in years
-   r, annual rate of interest
-Output
-   simple interest = p*t*r
+
+Activate the virtual environment, then install the package and development tools:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+# .\.venv\Scripts\Activate.ps1
+
+python -m pip install -e ".[dev]"
 ```
 
-_© 2022 XYZ, Inc._
+## Usage
+
+Simple interest:
+
+```bash
+python -m interest_calculator simple --principal 1000 --rate 5 --years 2
+```
+
+Expected result:
+
+```text
+Interest earned: 100.00
+Final amount: 1100.00
+```
+
+Annual compound interest:
+
+```bash
+python -m interest_calculator compound --principal 1000 --rate 5 --years 2 --frequency 1
+```
+
+Monthly compound interest:
+
+```bash
+python -m interest_calculator compound --principal 1000 --rate 5 --years 2 --frequency 12
+```
+
+Expected monthly-compounding result (rounded for display):
+
+```text
+Interest earned: 104.94
+Final amount: 1104.94
+```
+
+Bash simple interest (requires `bc`):
+
+```bash
+bash scripts/simple-interest.sh 1000 5 2
+```
+
+Or run it without arguments to enter the three values interactively.
+
+## Quality checks
+
+```bash
+ruff check .
+ruff format --check .
+pytest --cov=interest_calculator --cov-report=term-missing
+bash -n scripts/simple-interest.sh tests/test_shell_calculator.sh
+bash tests/test_shell_calculator.sh
+```
+
+Run ShellCheck separately:
+
+```bash
+shellcheck scripts/simple-interest.sh tests/test_shell_calculator.sh
+```
+
+GitHub Actions runs Python checks on Python 3.11, 3.12, and 3.13, and runs Bash syntax, ShellCheck, and calculation tests on Ubuntu.
+
+## Project layout
+
+```text
+src/interest_calculator/   Calculation logic, validation, and CLI
+scripts/                   Bash implementation
+tests/                     Python and Bash tests
+.github/workflows/         Continuous integration
+NOTICE.md                  Upstream attribution
+LICENSE                    Apache License 2.0
+```
+
+## Attribution and license
+
+This repository is a fork of the IBM Developer Skills Network project linked in [NOTICE.md](NOTICE.md). The original IBM and author attribution is retained. The existing Apache License 2.0 is preserved in [LICENSE](LICENSE). The package structure, decimal-based calculation and validation logic, CLI, tests, shell improvements, and CI workflow are additions in this repository; see the Git history for the specific changes.
+
+## Scope
+
+This project is an educational demonstration of programming fundamentals, decimal arithmetic, command-line interfaces, input validation, testing, and GitHub Actions. It does not provide financial advice or guarantee real-world financial outcomes.
