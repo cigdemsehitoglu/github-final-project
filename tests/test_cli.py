@@ -6,9 +6,7 @@ from interest_calculator.cli import main
 def test_simple_cli_prints_interest_and_final_amount(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    exit_code = main(
-        ["simple", "--principal", "1000", "--rate", "5", "--years", "2"]
-    )
+    exit_code = main(["simple", "--principal", "1000", "--rate", "5", "--years", "2"])
 
     output = capsys.readouterr().out
     assert exit_code == 0
