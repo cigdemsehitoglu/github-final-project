@@ -32,3 +32,10 @@ def test_cli_reports_invalid_values_without_traceback(capsys) -> None:
     captured = capsys.readouterr()
     assert "Error:" in captured.err
     assert "Traceback" not in captured.err
+
+
+def test_cli_uses_half_up_rounding_for_money(capsys) -> None:
+    assert main(["simple", "--principal", "1", "--rate", "0.5", "--years", "1"]) == 0
+    output = capsys.readouterr().out
+    assert "Interest earned: 0.01" in output
+    assert "Final amount: 1.01" in output

@@ -17,6 +17,10 @@ output=$(bash "$calculator" 1250.50 5 2)
 grep -Fqx 'Interest earned: 125.05' <<< "$output"
 grep -Fqx 'Final amount: 1375.55' <<< "$output"
 
+output=$(bash "$calculator" 1 0.5 1)
+grep -Fqx 'Interest earned: 0.01' <<< "$output"
+grep -Fqx 'Final amount: 1.01' <<< "$output"
+
 if bash "$calculator" -1000 5 2 >/dev/null 2>&1; then
     printf 'Negative principal was not rejected.\n' >&2
     exit 1

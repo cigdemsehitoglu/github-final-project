@@ -19,7 +19,7 @@ round_to_cents() {
     local raw_amount="$1"
     local rounded_cents whole_part fractional_part
 
-    rounded_cents=$(bc <<< "scale=0; (($raw_amount * 100) + 0.5) / 1") || return 1
+    rounded_cents=$(bc <<< "scale=20; value = ($raw_amount * 100) + 0.5; scale=0; value / 1") || return 1
     whole_part=$(bc <<< "$rounded_cents / 100") || return 1
     fractional_part=$(bc <<< "$rounded_cents % 100") || return 1
     printf '%s.%02d' "$whole_part" "$fractional_part"
