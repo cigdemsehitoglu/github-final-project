@@ -9,3 +9,4 @@
 - Improve the Bash simple-interest implementation with decimal arithmetic and validation.
 - Replace the inherited pull-request auto-close workflow with Python and Bash CI checks.
 - Document IBM Skills Network and original author attribution.
+- Apply Ruff import-order and formatting corrections identified by the first CI run.
