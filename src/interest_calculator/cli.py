@@ -3,7 +3,7 @@
 import argparse
 import sys
 from collections.abc import Sequence
-from decimal import Decimal, DecimalException, ROUND_HALF_UP, localcontext
+from decimal import ROUND_HALF_UP, Decimal, DecimalException, localcontext
 
 from .calculations import InterestResult, compound_interest, simple_interest
 
