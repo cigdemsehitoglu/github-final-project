@@ -1,24 +1,36 @@
-# This script calculates yearly compound interest given principal, annual rate of interest and time period in years.
-# Do not use this in production. Sample purpose only.
+"""Compatibility entry point for the original IBM compound-interest example.
 
-# Author: Upkar Lidder (IBM)
+Original example author: Upkar Lidder (IBM).
+Adapted in this repository in 2026; see ATTRIBUTION.md and LICENSE.
+"""
 
-# Input:
-# p, principal amount
-# t, time period in years
-# r, annual rate of interest
+import sys
 
-# Output:
-# compound interest = p * (1 + r/100)^t
+from interest_calculator.calculations import calculate_compound_interest
+from interest_calculator.formatting import format_amount
 
 
-def compound_interest(p, t, r):
-    return p * (pow((1 + r / 100), t))
+def compound_interest(p: float, t: float, r: float) -> float:
+    """Return the final amount, preserving the original function's semantics."""
+    result = calculate_compound_interest(str(p), str(r), str(t), frequency=1)
+    return float(result.final_amount)
 
 
 if __name__ == "__main__":
-    p = float(input("Enter the principal amount: "))
-    t = float(input("Enter the time period: "))
-    r = float(input("Enter the rate of interest: "))
+    principal = input("Enter the principal amount: ")
+    years = input("Enter the time period in years: ")
+    annual_rate = input("Enter the annual rate of interest (%): ")
 
-    print("The compound interest is {:.2f}".format(compound_interest(p, t, r)))
+    try:
+        result = calculate_compound_interest(
+            principal,
+            annual_rate,
+            years,
+            frequency=1,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+
+    print(f"Interest earned: {format_amount(result.interest_earned)}")
+    print(f"Final amount: {format_amount(result.final_amount)}")
