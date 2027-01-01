@@ -11,6 +11,7 @@ A small Python and Bash command-line application for calculating simple and comp
 - Simple interest and final amount calculation.
 - Compound interest with configurable compounding frequency (annual, monthly, and other positive integer periods per year).
 - Effective annual rate (EAR) conversion from a nominal annual percentage rate and compounding frequency.
+- Optional machine-readable JSON output for every Python CLI calculation; decimal values are serialized as strings to avoid binary floating-point conversion.
 - `Decimal` arithmetic in Python; results are rounded to two decimal places only for display, using `ROUND_HALF_UP`.
 - Validation for negative, malformed, and non-finite numeric inputs.
 - A Bash simple-interest implementation using `bc` for decimal calculations.
@@ -113,6 +114,24 @@ Expected result:
 ```text
 Effective annual rate: 12.68%
 ```
+
+Use `--format json` to produce a predictable machine-readable response without parsing display text:
+
+```bash
+python -m interest_calculator compound --principal 1000 --rate 5 --years 2 --frequency 12 --format json
+```
+
+Expected JSON:
+
+```json
+{
+  "calculation": "compound",
+  "final_amount": "1104.94",
+  "interest": "104.94"
+}
+```
+
+Numeric results are strings in JSON so consumers can parse them as decimal values without first converting through a binary float. Errors remain on standard error and return a non-zero exit code.
 
 Bash simple interest (requires `bc`):
 
