@@ -132,6 +132,8 @@ Expected JSON:
 }
 ```
 
+Numeric results are strings in JSON so consumers can parse them as decimal values without first converting through a binary float. Errors remain on standard error and return a non-zero exit code.
+
 ### Batch calculations from CSV
 
 Create an input file with one row per scenario. The required columns are `calculation`, `principal`, `rate`, and `years`. The optional `frequency` column sets periods per year for compound rows; it defaults to `1` (annual compounding) when omitted or blank.
