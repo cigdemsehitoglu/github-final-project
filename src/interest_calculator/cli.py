@@ -6,6 +6,7 @@ import sys
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal, DecimalException, localcontext
 
+from .batch import calculate_csv
 from .calculations import (
     InterestResult,
     compound_interest,
@@ -72,6 +73,13 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Compounding periods per year (positive integer; default: 1).",
     )
     _add_output_format_argument(effective)
+
+    batch = subparsers.add_parser(
+        "batch",
+        help="Calculate multiple simple or compound scenarios from a CSV file.",
+    )
+    batch.add_argument("--input", required=True, help="Path to the input scenarios CSV.")
+    batch.add_argument("--output", required=True, help="Path for the results CSV.")
     return parser
 
 
@@ -121,7 +129,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     """Run the command-line application and return a process exit code."""
     args = _build_parser().parse_args(argv)
     try:
-        if args.calculation == "simple":
+        if args.calculation == "batch":
+            count = calculate_csv(args.input, args.output)
+            print(f"Processed {count} row(s). Results: {args.output}")
+        elif args.calculation == "simple":
             result = simple_interest(args.principal, args.rate, args.years)
             _display_result(result, "simple", args.output_format)
         elif args.calculation == "compound":
