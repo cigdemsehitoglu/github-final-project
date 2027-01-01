@@ -86,3 +86,80 @@ def test_batch_rejects_same_input_and_output_path(tmp_path) -> None:
 
     with pytest.raises(ValueError, match="must be different"):
         calculate_csv(input_path, input_path)
+
+
+def test_batch_rejects_empty_file_without_header(tmp_path) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text("", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="header row"):
+        calculate_csv(input_path, output_path)
+
+
+def test_batch_rejects_duplicate_header_names(tmp_path) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text(
+        "calculation,principal,rate,years,rate\nsimple,1000,5,2,5\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="duplicate"):
+        calculate_csv(input_path, output_path)
+
+
+def test_batch_reports_missing_value_in_source_row(tmp_path) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text(
+        "calculation,principal,rate,years\nsimple,1000,5\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="Row 2.*years"):
+        calculate_csv(input_path, output_path)
+
+
+def test_batch_rejects_extra_values_in_a_row(tmp_path) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text(
+        "calculation,principal,rate,years\nsimple,1000,5,2,unexpected\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="Row 2.*more values"):
+        calculate_csv(input_path, output_path)
+
+
+def test_batch_rejects_unknown_calculation_type(tmp_path) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text(
+        "calculation,principal,rate,years\nunsupported,1000,5,2\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="calculation.*simple.*compound"):
+        calculate_csv(input_path, output_path)
+
+
+def test_batch_skips_blank_rows_but_requires_at_least_one_scenario(tmp_path) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text(
+        "calculation,principal,rate,years\n,,,,\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="at least one data row"):
+        calculate_csv(input_path, output_path)
+
+
+def test_batch_reports_missing_input_file(tmp_path) -> None:
+    input_path = tmp_path / "missing.csv"
+    output_path = tmp_path / "results.csv"
+
+    with pytest.raises(ValueError, match="CSV processing failed"):
+        calculate_csv(input_path, output_path)
