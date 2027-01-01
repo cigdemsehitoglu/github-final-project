@@ -5,7 +5,12 @@ import sys
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal, DecimalException, localcontext
 
-from .calculations import InterestResult, compound_interest, simple_interest
+from .calculations import (
+    InterestResult,
+    compound_interest,
+    effective_annual_rate,
+    simple_interest,
+)
 
 
 def _format_money(value: Decimal) -> str:
@@ -41,6 +46,19 @@ def _build_parser() -> argparse.ArgumentParser:
                 default="1",
                 help="Compounding periods per year (positive integer; default: 1).",
             )
+
+    effective = subparsers.add_parser(
+        "effective-rate",
+        help="Convert a nominal annual rate to an effective annual rate.",
+    )
+    effective.add_argument(
+        "--rate", required=True, help="Nominal annual interest rate in percent (>= 0)."
+    )
+    effective.add_argument(
+        "--frequency",
+        default="1",
+        help="Compounding periods per year (positive integer; default: 1).",
+    )
     return parser
 
 
@@ -55,11 +73,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.calculation == "simple":
             result = simple_interest(args.principal, args.rate, args.years)
-        else:
+            _display_result(result)
+        elif args.calculation == "compound":
             result = compound_interest(
                 args.principal, args.rate, args.years, args.frequency
             )
-        _display_result(result)
+            _display_result(result)
+        else:
+            result = effective_annual_rate(args.rate, args.frequency)
+            print(f"Effective annual rate: {_format_money(result)}%")
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
