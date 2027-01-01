@@ -1,3 +1,4 @@
+import csv
 import json
 
 from interest_calculator.cli import main
@@ -128,3 +129,31 @@ def test_effective_rate_cli_supports_json(capsys) -> None:
         "effective_annual_rate": "12.68",
         "unit": "percent",
     }
+
+
+def test_batch_cli_writes_results_csv(tmp_path, capsys) -> None:
+    input_path = tmp_path / "scenarios.csv"
+    output_path = tmp_path / "results.csv"
+    input_path.write_text(
+        "calculation,principal,rate,years,frequency\nsimple,1000,5,2,\n",
+        encoding="utf-8",
+    )
+
+    assert (
+        main(
+            [
+                "batch",
+                "--input",
+                str(input_path),
+                "--output",
+                str(output_path),
+            ]
+        )
+        == 0
+    )
+
+    assert "Processed 1 row(s)." in capsys.readouterr().out
+    with output_path.open(encoding="utf-8", newline="") as file:
+        row = next(csv.DictReader(file))
+    assert row["interest"] == "100"
+    assert row["final_amount"] == "1100"
