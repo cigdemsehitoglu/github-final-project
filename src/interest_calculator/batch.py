@@ -47,7 +47,8 @@ def calculate_csv(input_path: str | Path, output_path: str | Path) -> int:
                 )
 
             for line_number, row in enumerate(reader, start=2):
-                if row.get(None):
+                extra_values = row.get(None) or []
+                if any((value or "").strip() for value in extra_values):
                     raise ValueError(
                         f"Row {line_number}: contains more values than the header."
                     )
