@@ -1,6 +1,7 @@
 """Command-line interface for the Interest Calculator."""
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from decimal import ROUND_HALF_UP, Decimal, DecimalException, localcontext
@@ -22,6 +23,16 @@ def _format_money(value: Decimal) -> str:
     except DecimalException as exc:
         raise ValueError("The result is too large to display.") from exc
     return format(rounded, "f")
+
+
+def _add_output_format_argument(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--format",
+        dest="output_format",
+        choices=("text", "json"),
+        default="text",
+        help="Output format: human-readable text or machine-readable JSON.",
+    )
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -46,6 +57,7 @@ def _build_parser() -> argparse.ArgumentParser:
                 default="1",
                 help="Compounding periods per year (positive integer; default: 1).",
             )
+        _add_output_format_argument(command)
 
     effective = subparsers.add_parser(
         "effective-rate",
@@ -59,12 +71,50 @@ def _build_parser() -> argparse.ArgumentParser:
         default="1",
         help="Compounding periods per year (positive integer; default: 1).",
     )
+    _add_output_format_argument(effective)
     return parser
 
 
-def _display_result(result: InterestResult) -> None:
-    print(f"Interest earned: {_format_money(result.interest)}")
-    print(f"Final amount: {_format_money(result.final_amount)}")
+def _display_result(
+    result: InterestResult, calculation: str, output_format: str
+) -> None:
+    """Print a calculation result as text or stable JSON with decimal strings."""
+    interest = _format_money(result.interest)
+    final_amount = _format_money(result.final_amount)
+    if output_format == "json":
+        print(
+            json.dumps(
+                {
+                    "calculation": calculation,
+                    "final_amount": final_amount,
+                    "interest": interest,
+                },
+                sort_keys=True,
+            )
+        )
+        return
+
+    print(f"Interest earned: {interest}")
+    print(f"Final amount: {final_amount}")
+
+
+def _display_effective_rate(rate: Decimal, output_format: str) -> None:
+    """Print an effective annual rate as text or stable JSON."""
+    formatted_rate = _format_money(rate)
+    if output_format == "json":
+        print(
+            json.dumps(
+                {
+                    "calculation": "effective-rate",
+                    "effective_annual_rate": formatted_rate,
+                    "unit": "percent",
+                },
+                sort_keys=True,
+            )
+        )
+        return
+
+    print(f"Effective annual rate: {formatted_rate}%")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -73,15 +123,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if args.calculation == "simple":
             result = simple_interest(args.principal, args.rate, args.years)
-            _display_result(result)
+            _display_result(result, "simple", args.output_format)
         elif args.calculation == "compound":
             result = compound_interest(
                 args.principal, args.rate, args.years, args.frequency
             )
-            _display_result(result)
+            _display_result(result, "compound", args.output_format)
         else:
             result = effective_annual_rate(args.rate, args.frequency)
-            print(f"Effective annual rate: {_format_money(result)}%")
+            _display_effective_rate(result, args.output_format)
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
