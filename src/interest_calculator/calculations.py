@@ -63,3 +63,30 @@ def compound_interest(
         raise ValueError(RANGE_ERROR) from exc
 
     return InterestResult(interest=interest, final_amount=final_amount)
+
+
+def effective_annual_rate(
+    nominal_annual_rate: NumericInput, frequency: NumericInput = 1
+) -> Decimal:
+    """Convert a nominal annual percentage rate to its effective annual rate.
+
+    The compounding frequency must be a positive integer. For example, a 12%
+    nominal rate compounded monthly is approximately 12.6825% effective.
+    """
+    rate = non_negative_decimal(nominal_annual_rate, "Nominal annual rate")
+    periods_per_year = positive_integer(frequency, "Compounding frequency")
+
+    try:
+        with localcontext() as context:
+            context.prec = 28
+            periods = Decimal(periods_per_year)
+            periodic_rate = rate / (Decimal("100") * periods)
+            effective_rate = (
+                (Decimal("1") + periodic_rate) ** periods - Decimal("1")
+            ) * Decimal("100")
+            if not effective_rate.is_finite():
+                raise ValueError(RANGE_ERROR)
+    except DecimalException as exc:
+        raise ValueError(RANGE_ERROR) from exc
+
+    return effective_rate
