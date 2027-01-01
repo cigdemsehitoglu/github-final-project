@@ -1,3 +1,5 @@
+import json
+
 from interest_calculator.cli import main
 
 
@@ -52,3 +54,77 @@ def test_effective_rate_cli_displays_percentage(capsys) -> None:
 def test_effective_rate_cli_rejects_invalid_frequency(capsys) -> None:
     assert main(["effective-rate", "--rate", "12", "--frequency", "1.5"]) == 2
     assert "positive integer" in capsys.readouterr().err
+
+
+def test_simple_cli_emits_machine_readable_json(capsys) -> None:
+    assert (
+        main(
+            [
+                "simple",
+                "--principal",
+                "1000",
+                "--rate",
+                "5",
+                "--years",
+                "2",
+                "--format",
+                "json",
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {
+        "calculation": "simple",
+        "final_amount": "1100.00",
+        "interest": "100.00",
+    }
+
+
+def test_compound_cli_json_keeps_decimal_values_as_strings(capsys) -> None:
+    assert (
+        main(
+            [
+                "compound",
+                "--principal",
+                "1000",
+                "--rate",
+                "5",
+                "--years",
+                "2",
+                "--frequency",
+                "12",
+                "--format",
+                "json",
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["calculation"] == "compound"
+    assert payload["interest"] == "104.94"
+    assert payload["final_amount"] == "1104.94"
+    assert isinstance(payload["final_amount"], str)
+
+
+def test_effective_rate_cli_supports_json(capsys) -> None:
+    assert (
+        main(
+            [
+                "effective-rate",
+                "--rate",
+                "12",
+                "--frequency",
+                "12",
+                "--format",
+                "json",
+            ]
+        )
+        == 0
+    )
+    payload = json.loads(capsys.readouterr().out)
+    assert payload == {
+        "calculation": "effective-rate",
+        "effective_annual_rate": "12.68",
+        "unit": "percent",
+    }
