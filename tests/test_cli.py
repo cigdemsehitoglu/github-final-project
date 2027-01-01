@@ -42,3 +42,13 @@ def test_cli_uses_half_up_rounding_for_money(capsys) -> None:
     output = capsys.readouterr().out
     assert "Interest earned: 0.01" in output
     assert "Final amount: 1.01" in output
+
+
+def test_effective_rate_cli_displays_percentage(capsys) -> None:
+    assert main(["effective-rate", "--rate", "12", "--frequency", "12"]) == 0
+    assert "Effective annual rate: 12.68%" in capsys.readouterr().out
+
+
+def test_effective_rate_cli_rejects_invalid_frequency(capsys) -> None:
+    assert main(["effective-rate", "--rate", "12", "--frequency", "1.5"]) == 2
+    assert "positive integer" in capsys.readouterr().err
