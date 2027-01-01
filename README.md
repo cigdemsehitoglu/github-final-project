@@ -10,6 +10,7 @@ A small Python and Bash command-line application for calculating simple and comp
 
 - Simple interest and final amount calculation.
 - Compound interest with configurable compounding frequency (annual, monthly, and other positive integer periods per year).
+- Effective annual rate (EAR) conversion from a nominal annual percentage rate and compounding frequency.
 - `Decimal` arithmetic in Python; results are rounded to two decimal places only for display, using `ROUND_HALF_UP`.
 - Validation for negative, malformed, and non-finite numeric inputs.
 - A Bash simple-interest implementation using `bc` for decimal calculations.
@@ -20,16 +21,22 @@ A small Python and Bash command-line application for calculating simple and comp
 Simple interest:
 
 \[
-I = \frac{P \times r \times t}{100}, \qquad A = P + I
+I = \\frac{P \\times r \\times t}{100}, \\qquad A = P + I
 \]
 
 Compound interest:
 
 \[
-A = P\left(1 + \frac{r}{100n}\right)^{nt}, \qquad I = A - P
+A = P\\left(1 + \\frac{r}{100n}\\right)^{nt}, \\qquad I = A - P
 \]
 
-Where `P` is the principal, `r` is the annual rate in percent, `t` is the duration in years, `n` is the number of compounding periods per year, `I` is interest earned, and `A` is the final amount.
+Effective annual rate:
+
+\[
+EAR = 100\\left[\\left(1 + \\frac{r}{100n}\\right)^n - 1\\right]
+\]
+
+Where `P` is the principal, `r` is the annual nominal rate in percent, `t` is the duration in years, `n` is the number of compounding periods per year, `I` is interest earned, and `A` is the final amount.
 
 Inputs must be finite and non-negative. Compounding frequency must be a positive integer. Fractional durations are supported. A zero principal, rate, or duration produces zero interest.
 
@@ -93,6 +100,18 @@ Expected monthly-compounding result (rounded for display):
 ```text
 Interest earned: 104.94
 Final amount: 1104.94
+```
+
+Convert a 12% nominal annual rate compounded monthly to an effective annual rate:
+
+```bash
+python -m interest_calculator effective-rate --rate 12 --frequency 12
+```
+
+Expected result:
+
+```text
+Effective annual rate: 12.68%
 ```
 
 Bash simple interest (requires `bc`):
