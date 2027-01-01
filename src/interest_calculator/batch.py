@@ -61,9 +61,7 @@ def calculate_csv(input_path: str | Path, output_path: str | Path) -> int:
                 for column in REQUIRED_COLUMNS:
                     value = row.get(column)
                     if value is None or not value.strip():
-                        raise ValueError(
-                            f"Row {line_number}: '{column}' is required."
-                        )
+                        raise ValueError(f"Row {line_number}: '{column}' is required.")
 
                 calculation = row["calculation"].strip().lower()
                 principal = row["principal"].strip()
