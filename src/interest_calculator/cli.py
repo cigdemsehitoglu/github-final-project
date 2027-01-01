@@ -78,7 +78,9 @@ def _build_parser() -> argparse.ArgumentParser:
         "batch",
         help="Calculate multiple simple or compound scenarios from a CSV file.",
     )
-    batch.add_argument("--input", required=True, help="Path to the input scenarios CSV.")
+    batch.add_argument(
+        "--input", required=True, help="Path to the input scenarios CSV."
+    )
     batch.add_argument("--output", required=True, help="Path for the results CSV.")
     return parser
 
