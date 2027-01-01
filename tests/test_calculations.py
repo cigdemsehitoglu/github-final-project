@@ -2,7 +2,11 @@ from decimal import Decimal
 
 import pytest
 
-from interest_calculator import compound_interest, simple_interest
+from interest_calculator import (
+    compound_interest,
+    effective_annual_rate,
+    simple_interest,
+)
 
 
 def test_simple_interest_known_example() -> None:
@@ -71,3 +75,28 @@ def test_invalid_simple_interest_inputs_raise_value_error(args) -> None:
 def test_invalid_compounding_frequency_raises_value_error(frequency) -> None:
     with pytest.raises(ValueError, match="positive integer"):
         compound_interest("1000", "5", "2", frequency)
+
+
+def test_effective_annual_rate_monthly_example() -> None:
+    result = effective_annual_rate("12", 12)
+    assert result.quantize(Decimal("0.000001")) == Decimal("12.682503")
+
+
+def test_effective_annual_rate_annual_frequency_matches_nominal_rate() -> None:
+    assert effective_annual_rate("7.25", 1) == Decimal("7.25")
+
+
+def test_effective_annual_rate_zero_nominal_rate_is_zero() -> None:
+    assert effective_annual_rate("0", 12) == Decimal("0")
+
+
+@pytest.mark.parametrize("frequency", [0, -1, "1.5", "NaN", "abc"])
+def test_effective_annual_rate_rejects_invalid_frequency(frequency) -> None:
+    with pytest.raises(ValueError, match="positive integer"):
+        effective_annual_rate("5", frequency)
+
+
+@pytest.mark.parametrize("rate", ["-1", "NaN", "Infinity", "abc"])
+def test_effective_annual_rate_rejects_invalid_rate(rate) -> None:
+    with pytest.raises(ValueError):
+        effective_annual_rate(rate, 12)
