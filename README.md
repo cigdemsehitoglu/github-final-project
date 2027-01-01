@@ -11,8 +11,9 @@ A small Python and Bash command-line application for calculating simple and comp
 - Simple interest and final amount calculation.
 - Compound interest with configurable compounding frequency (annual, monthly, and other positive integer periods per year).
 - Effective annual rate (EAR) conversion from a nominal annual percentage rate and compounding frequency.
-- Optional machine-readable JSON output for every Python CLI calculation; decimal values are serialized as strings to avoid binary floating-point conversion.
-- `Decimal` arithmetic in Python; results are rounded to two decimal places only for display, using `ROUND_HALF_UP`.
+- CSV batch processing for multiple simple and compound scenarios in one command.
+- Optional machine-readable JSON output for individual Python CLI calculations; decimal values are serialized as strings to avoid binary floating-point conversion.
+- `Decimal` arithmetic in Python; CLI display results are rounded to two decimal places using `ROUND_HALF_UP`, while batch CSV output preserves calculated Decimal precision.
 - Validation for negative, malformed, and non-finite numeric inputs.
 - A Bash simple-interest implementation using `bc` for decimal calculations.
 - Automated Python tests, Bash checks, Ruff, ShellCheck, and GitHub Actions CI.
@@ -131,7 +132,25 @@ Expected JSON:
 }
 ```
 
-Numeric results are strings in JSON so consumers can parse them as decimal values without first converting through a binary float. Errors remain on standard error and return a non-zero exit code.
+### Batch calculations from CSV
+
+Create an input file with one row per scenario. The required columns are `calculation`, `principal`, `rate`, and `years`. The optional `frequency` column sets periods per year for compound rows; it defaults to `1` (annual compounding) when omitted or blank.
+
+Example `scenarios.csv`:
+
+```csv
+calculation,principal,rate,years,frequency
+simple,1000,5,2,
+compound,1000,5,2,12
+```
+
+Run the batch:
+
+```bash
+python -m interest_calculator batch --input scenarios.csv --output results.csv
+```
+
+The results file contains the input scenario fields plus `interest` and `final_amount`. Unlike the human-readable CLI output, CSV results retain the full Decimal calculation precision rather than rounding to display cents. Invalid rows stop the batch with a line-numbered error; a results file is written only after every input row has validated and calculated successfully.
 
 Bash simple interest (requires `bc`):
 
